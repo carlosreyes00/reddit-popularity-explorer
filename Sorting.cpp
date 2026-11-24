@@ -34,3 +34,57 @@ bool comesBefore(const Post& a, const Post& b, const SortField field, const bool
     return valueA > valueB;
 }
 
+// using namespace here to keep the helper functions private to Sorting.cpp
+namespace
+{
+    void mergeRanges(std::vector<Post>& posts, std::vector<Post>& buffer, std::size_t left, std::size_t middle, std::size_t right, SortField field, bool ascending) {
+        std::size_t i = left;
+        std::size_t j = middle;
+        std::size_t k = left;
+
+        // Merging the two sorted halves into the buffer...
+        while (i < middle && j < right) {
+            if (comesBefore(posts[j], posts[i], field, ascending)) {
+                buffer[k++] = posts[j++];
+            } else {
+                buffer[k++] = posts[i++];
+            }
+        }
+
+        // Copy any remaining posts.
+        while (i < middle) {
+            buffer[k++] = posts[i++];
+        }
+
+        while (j < right) {
+            buffer[k++] = posts[j++];
+        }
+
+        // Copy the merged range back into the original vector.
+        for (std::size_t index = left; index < right; ++index) {
+            posts[index] = buffer[index];
+        }
+    }
+
+    void mergeSortRange(std::vector<Post>& posts, std::vector<Post>& buffer, std::size_t left, std::size_t right, SortField field, bool ascending) {
+        if (right - left <= 1) {
+            return;
+        }
+
+        std::size_t middle = left + (right - left) / 2;
+
+        mergeSortRange(posts, buffer, left, middle, field, ascending);
+        mergeSortRange(posts, buffer, middle, right, field, ascending);
+
+        mergeRanges(posts, buffer, left, middle, right, field, ascending);
+    }
+}
+
+void mergeSort(std::vector<Post>& posts, SortField field, bool ascending) {
+    if (posts.size() < 2) {
+        return;
+    }
+
+    std::vector<Post> buffer(posts.size());
+    mergeSortRange(posts, buffer, 0, posts.size(), field, ascending);
+}
