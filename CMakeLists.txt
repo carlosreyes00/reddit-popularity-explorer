@@ -4,4 +4,5 @@ project(reddit_popularity_explorer)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(reddit_popularity_explorer main.cpp
-        Post.h)
+        Post.h
+        Sorting.h)
