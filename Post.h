@@ -7,13 +7,11 @@
 
 #include <string>
 
-using namespace std;
-
 struct Post {
-    int imageId;
-    string redditId;
-    string title;
-    string subreddit;
+    int imageId = 0;
+    std::string redditId;
+    std::string title;
+    std::string subreddit;
 
     int score = 0;
     int numberOfComments = 0;
