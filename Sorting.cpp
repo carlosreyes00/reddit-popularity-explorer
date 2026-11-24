@@ -35,8 +35,7 @@ bool comesBefore(const Post& a, const Post& b, const SortField field, const bool
 }
 
 // using namespace here to keep the helper functions private to Sorting.cpp
-namespace
-{
+namespace {
     void mergeRanges(std::vector<Post>& posts, std::vector<Post>& buffer, std::size_t left, std::size_t middle, std::size_t right, SortField field, bool ascending) {
         std::size_t i = left;
         std::size_t j = middle;
@@ -78,6 +77,29 @@ namespace
 
         mergeRanges(posts, buffer, left, middle, right, field, ascending);
     }
+
+    void siftDown(std::vector<Post>& posts, std::size_t heapSize, std::size_t root, SortField field, bool ascending) {
+        // Only indices below heapSize / 2 have children
+        while (root < heapSize / 2) {
+            std::size_t left = 2 * root + 1;
+            std::size_t right = left + 1;
+            std::size_t last = root;
+
+            // Choose the post that belongs latest in the sorted order.
+            if (comesBefore(posts[last], posts[left], field, ascending)) {
+                last = left;
+            }
+
+            if (right < heapSize && comesBefore(posts[last], posts[right], field, ascending)) {
+                last = right;
+            }
+
+            if (last == root) { return; }
+
+            std::swap(posts[root], posts[last]);
+            root = last;
+        }
+    }
 }
 
 void mergeSort(std::vector<Post>& posts, SortField field, bool ascending) {
@@ -87,4 +109,23 @@ void mergeSort(std::vector<Post>& posts, SortField field, bool ascending) {
 
     std::vector<Post> buffer(posts.size());
     mergeSortRange(posts, buffer, 0, posts.size(), field, ascending);
+}
+
+void heapSort(std::vector<Post>& posts, SortField field, bool ascending) {
+    const std::size_t size = posts.size();
+
+    if (size < 2) {
+        return;
+    }
+
+    // Build the heap, starting with the last parent.
+    for (std::size_t i = size / 2; i > 0; --i) {
+        siftDown(posts, size, i - 1, field, ascending);
+    }
+
+    // Move the root to the end and restore the remaining heap.
+    for (std::size_t end = size; end > 1; --end) {
+        std::swap(posts[0], posts[end - 1]);
+        siftDown(posts, end - 1, 0, field, ascending);
+    }
 }
