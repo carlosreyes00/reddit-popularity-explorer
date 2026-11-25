@@ -8,4 +8,6 @@ add_executable(reddit_popularity_explorer main.cpp
         Sorting.h
         Sorting.cpp
         Benchmark.cpp
-        Benchmark.h)
+        Benchmark.h
+        Parsing.cpp
+        Parsing.h)

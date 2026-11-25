@@ -19,6 +19,8 @@ struct Post {
     int numberOfComments = 0;
     long long timestamp = 0; // (unixtime)
 
+    Post() = default;
+
     Post(int imageId, std::string redditId, std::string title, std::string subreddit, int score, int numberOfComments, long long timestamp)
         : imageId(imageId), redditId(redditId), title(title), subreddit(subreddit), score(score), numberOfComments(numberOfComments), timestamp(timestamp) {}
 };
