@@ -2,6 +2,8 @@
 // Created by Carlos Reyes on 11/24/26.
 //
 
+#pragma once
+
 #ifndef REDDIT_POPULARITY_EXPLORER_BENCHMARK_H
 #define REDDIT_POPULARITY_EXPLORER_BENCHMARK_H
 

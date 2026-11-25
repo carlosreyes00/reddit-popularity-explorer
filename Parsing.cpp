@@ -1,0 +1,85 @@
+//
+// Created by Dylan Wells on 11/24/26.
+//
+#include "Sorting.h"
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <sstream>
+
+using namespace std;
+
+//Returns a vector containing every post in submissions.csv
+std::vector<Post> parseSubmissions() {
+	std::vector<Post> posts;
+	std::ifstream submissions("submissions.csv");
+	std::string line;
+
+	if (submissions.is_open()) {
+		cout << "File successfully opened" << endl;
+	}
+	
+	std::getline(submissions, line); //Read header
+
+	while (std::getline(submissions, line)) {
+		Post newPost;
+		std::stringstream ss(line);
+		std::string data;
+
+		//Read Image ID
+		std::getline(ss, data, ',');
+		newPost.imageId = stoi(data);
+
+		//Read Unixtime
+		std::getline(ss, data, ',');
+		newPost.timestamp = stoll(data);
+
+		//Read Rawtime (unused)
+		std::getline(ss, data, ',');
+
+		//Read Title
+		if (ss.str()[0] == '"') {
+			std::getline(ss, data, '"');
+			std::getline(ss, data, '"');
+			newPost.title = data;
+			std::getline(ss, data, ',');
+		}
+		else {
+			std::getline(ss, data, ',');
+			newPost.title = data;
+		}
+
+		//Read Total Votes (unused)
+		std::getline(ss, data, ',');
+
+		//Read Reddit ID
+		std::getline(ss, data, ',');
+		newPost.redditId = data;
+
+		//Read Number of Upvotes (unused)
+		std::getline(ss, data, ',');
+
+		//Read Subreddit
+		std::getline(ss, data, ',');
+		newPost.subreddit = data;
+
+		//Read Number of Downvotes (unused)
+		std::getline(ss, data, ',');
+
+		//Read Localtime (unused)
+		std::getline(ss, data, ',');
+
+		//Read Score
+		std::getline(ss, data, ',');
+		newPost.score = stoi(data);
+
+		//Read Number of Comments
+		std::getline(ss, data, ',');
+		newPost.numberOfComments = stoi(data);
+
+		posts.push_back(newPost);
+	}
+
+	return posts;
+}

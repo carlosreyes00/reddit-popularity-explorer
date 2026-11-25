@@ -2,6 +2,8 @@
 // Created by Carlos Reyes on 11/24/26.
 //
 
+#pragma once
+
 #ifndef REDDIT_POPULARITY_EXPLORER_POST_H
 #define REDDIT_POPULARITY_EXPLORER_POST_H
 
@@ -16,6 +18,9 @@ struct Post {
     int score = 0;
     int numberOfComments = 0;
     long long timestamp = 0; // (unixtime)
+
+    Post(int imageId, std::string redditId, std::string title, std::string subreddit, int score, int numberOfComments, long long timestamp)
+        : imageId(imageId), redditId(redditId), title(title), subreddit(subreddit), score(score), numberOfComments(numberOfComments), timestamp(timestamp) {}
 };
 
 
