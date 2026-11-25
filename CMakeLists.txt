@@ -21,7 +21,9 @@ qt_add_executable(reddit_popularity_explorer main.cpp
         Benchmark.cpp
         Benchmark.h
         Parsing.cpp
-        Parsing.h)
+        Parsing.h
+		Application.cpp
+		Application.h)
 
 target_link_libraries(reddit_popularity_explorer PRIVATE Qt6::Core)
 target_link_libraries(reddit_popularity_explorer PRIVATE Qt6::Widgets)

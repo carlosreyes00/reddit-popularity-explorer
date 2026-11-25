@@ -1,14 +1,16 @@
+#include "Application.h"
+#include "Benchmark.h"
 #include "Parsing.h"
 #include "Sorting.h"
-#include "Benchmark.h"
 #include <iostream>
 
 using namespace std;
 
-int main() {
+int main(int argc, char** argv) {
     cout << " COP3530 Final Project - Reddit Popularity Explorer" << endl;
 
     parseSubmissions();
 
-    return 0;
+    Application app;
+    return app.exec(argc, argv);
 }
