@@ -3,6 +3,7 @@
 //
 
 #include "Benchmark.h"
+#include <chrono>
 
 double sortAndMeasure(std::vector<Post>& posts, const SortAlgorithm algorithm, const SortField field, const bool ascending) {
     const auto start = std::chrono::steady_clock::now();
