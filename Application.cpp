@@ -3,6 +3,8 @@
 //
 
 #include "Application.h"
+#include "Benchmark.h"
+#include "Sorting.h"
 #include <QApplication>
 #include <QButtonGroup>
 #include <QComboBox>
@@ -14,15 +16,55 @@
 #include <QWidget>
 #include <iostream>
 
+SortField stringToSortField(std::string str) {
+    if (str == "Score") return SortField::Score;
+    if (str == "Comments") return SortField::Comments;
+    if (str == "Date") return SortField::Date;
+    return SortField::Date;
+}
+
+std::string sortFieldToString(SortField field) {
+    if (field == SortField::Score) return "Score";
+    if (field == SortField::Comments) return "Comments";
+    if (field == SortField::Date) return "Date";
+    return "Date";
+}
+
+std::vector<SortField> ListOfSortFields() {
+    return {
+        SortField::Score,
+        SortField::Comments,
+        SortField::Date,
+    };
+}
+
+std::vector<std::string> ListOfPostFields() {
+    return {
+        "Title",          "Score", "Subreddit", "Reddit Id", "numberOfComments",
+        "Unix Timestamp",
+        // "Image Id",
+    };
+}
+
+SortAlgorithm stringToSortAlgorithm(std::string str) {
+    if (str == "Heap Sort") return SortAlgorithm::Heap;
+    if (str == "Merge Sort") return SortAlgorithm::Merge;
+    return SortAlgorithm::Merge;
+}
+
+std::string sortAlgorithmToString(SortAlgorithm algorithm) {
+    if (algorithm == SortAlgorithm::Heap) return "Heap Sort";
+    if (algorithm == SortAlgorithm::Merge) return "Merge Sort";
+    return "Merge Sort";
+}
+
 Application::Application() {}
 
 int Application::exec(int argc, char** argv) {
     // TODO: cleanup memory
     QApplication app(argc, argv);
 
-    // TODO: determine at runtime
-    int num_entries = 10;
-    int num_categories = 10;
+    std::vector<SortField> sort_fields = ListOfSortFields();
 
     QWidget* window = new QWidget;
     QHBoxLayout* main_layout = new QHBoxLayout(window);
@@ -41,6 +83,9 @@ int Application::exec(int argc, char** argv) {
     QRadioButton* merge_sort_option = new QRadioButton("Merge Sort");
     QRadioButton* heap_sort_option = new QRadioButton("Heap Sort");
 
+    // initialize with merge sort
+    merge_sort_option->toggle();
+
     QButtonGroup* button_group = new QButtonGroup;
     button_group->addButton(merge_sort_option);
     button_group->addButton(heap_sort_option);
@@ -56,8 +101,16 @@ int Application::exec(int argc, char** argv) {
 
     // Sort category dropdown
     QComboBox* sort_category_dropdown = new QComboBox;
-    sort_category_dropdown->insertItem(0, "option 1");
-    sort_category_dropdown->insertItem(1, "option 2");
+
+    // insert all categories into dropdown
+    for (int i = 0; i < sort_fields.size(); i++) {
+        sort_category_dropdown->insertItem(
+          i,
+          QString::fromStdString(sortFieldToString(sort_fields[i])));
+    }
+
+    // initialize with first option
+    sort_category_dropdown->setCurrentIndex(0);
 
     QObject::connect(sort_category_dropdown,
                      &QComboBox::currentTextChanged,
@@ -68,16 +121,32 @@ int Application::exec(int argc, char** argv) {
     sort_options_layout->addWidget(sort_method_widget);
     sort_options_layout->addWidget(sort_category_dropdown);
 
+    // TODO: ascending/decsending toggle?
     QWidget* entries = new QWidget;
 
-    QTableWidget* tableWidget =
-      new QTableWidget(num_entries, num_categories, entries);
+    // initializes table with data
+    std::vector<std::string> all_post_fields = ListOfPostFields();
 
-    QTableWidgetItem* header_item1 = new QTableWidgetItem("category1");
-    tableWidget->setHorizontalHeaderItem(0, header_item1);
+    tableWidget =
+      new QTableWidget(posts.size(), all_post_fields.size(), entries);
 
-    QTableWidgetItem* new_item = new QTableWidgetItem("item1");
-    tableWidget->setItem(1, 1, new_item);
+    // set headers
+    for (int i = 0; i < all_post_fields.size(); i++) {
+        QTableWidgetItem* curr_header =
+          new QTableWidgetItem(QString::fromStdString(all_post_fields[i]));
+        tableWidget->setHorizontalHeaderItem(i, curr_header);
+    }
+
+    // initialize all empty items
+    for (int row = 0; row < tableWidget->rowCount(); row++) {
+        for (int col = 0; col < tableWidget->columnCount(); col++) {
+            QTableWidgetItem* curr_item = new QTableWidgetItem("");
+            tableWidget->setItem(row, col, curr_item);
+        }
+    }
+
+    // populate items with data from posts
+    sortAndDisplay();
 
     QVBoxLayout* right_layout = new QVBoxLayout(left_pane);
     right_layout->addWidget(sort_options);
@@ -91,7 +160,7 @@ int Application::exec(int argc, char** argv) {
 }
 
 void Application::sortCategoryChanged(QString new_category) {
-    sort_category = new_category.toStdString();
+    sort_field = stringToSortField(new_category.toStdString());
 
     // must re-sort and display new results
     sortAndDisplay();
@@ -100,7 +169,7 @@ void Application::sortCategoryChanged(QString new_category) {
 void Application::sortMethodChanged(QAbstractButton* button, bool checked) {
     if (checked) {
         std::string button_text = button->text().toStdString();
-        sort_method = button_text;
+        sort_algorithm = stringToSortAlgorithm(button_text);
     }
 
     // must re-sort and display new results
@@ -108,5 +177,26 @@ void Application::sortMethodChanged(QAbstractButton* button, bool checked) {
 }
 
 void Application::sortAndDisplay() {
-    // TODO: implement
+    // TODO: display sort time
+    double sort_time = sortAndMeasure(posts, sort_algorithm, sort_field);
+
+    // populate contents
+    for (int i = 0; i < posts.size(); i++) {
+        Post& currPost = posts[i];
+
+        tableWidget->item(i, 0)->setText(
+          QString::fromStdString(currPost.title));
+        tableWidget->item(i, 1)->setText(QString::number(currPost.score));
+        tableWidget->item(i, 2)->setText(
+          QString::fromStdString(currPost.subreddit));
+        tableWidget->item(i, 3)->setText(
+          QString::fromStdString(currPost.redditId));
+        tableWidget->item(i, 4)->setText(
+          QString::number(currPost.numberOfComments));
+        tableWidget->item(i, 5)->setText(QString::number(currPost.timestamp));
+    }
+}
+
+void Application::setPosts(std::vector<Post>& posts) {
+    this->posts = posts;
 }

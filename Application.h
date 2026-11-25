@@ -7,14 +7,21 @@
 #ifndef REDDIT_POPULARITY_EXPLORER_APPLICATION_H
     #define REDDIT_POPULARITY_EXPLORER_APPLICATION_H
 
+    #include "Benchmark.h"
+    #include "Post.h"
+    #include "Sorting.h"
     #include <QAbstractButton>
     #include <QObject>
+    #include <QTableWidget>
 
 class Application : public QObject {
     Q_OBJECT
 
   public:
     Application();
+
+    void setPosts(std::vector<Post>& posts);
+
     int exec(int argc, char** argv);
 
   public slots:
@@ -25,9 +32,11 @@ class Application : public QObject {
     // sorts with the current settings and displays on gui
     void sortAndDisplay();
 
-    std::string sort_category;
-    std::string sort_method;
-    std::vector<int> entries;
+    SortField sort_field;
+    SortAlgorithm sort_algorithm;
+    std::vector<Post> posts;
+
+    QTableWidget* tableWidget = nullptr;
 };
 
 #endif // REDDIT_POPULARITY_EXPLORER_PARSING_H
