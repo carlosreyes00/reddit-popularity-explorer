@@ -1,4 +1,6 @@
 #include "Parsing.h"
+#include "Sorting.h"
+#include "Benchmark.h"
 #include <iostream>
 
 using namespace std;

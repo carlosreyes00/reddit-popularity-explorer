@@ -14,14 +14,20 @@ using namespace std;
 //Returns a vector containing every post in submissions.csv
 std::vector<Post> parseSubmissions() {
 	std::vector<Post> posts;
-	std::ifstream submissions("submissions.csv");
+	std::ifstream submissions("../../../submissions.csv");
 	std::string line;
 
-	if (submissions.is_open()) {
-		cout << "File successfully opened" << endl;
+	if (!submissions.is_open()) {
+		cout << "File could not be opened" << endl;
+		return posts;
 	}
 	
-	std::getline(submissions, line); //Read header
+	//Read header
+	std::getline(submissions, line);
+
+	//for (int i = 0; i < 53000; i++) {
+	//	std::getline(submissions, line);
+	//}
 
 	while (std::getline(submissions, line)) {
 		Post newPost;
@@ -40,7 +46,20 @@ std::vector<Post> parseSubmissions() {
 		std::getline(ss, data, ',');
 
 		//Read Title
-		if (ss.str()[0] == '"') {
+		std::string s = ss.str();
+		int count = 0;
+		int i = 0;
+		for (i; i < s.length(); i++) {
+			if (s[i] == ',') {
+				count += 1;
+				if (count >= 3) {
+					i++;
+					break;
+				}	
+			}
+		}
+
+		if (ss.str()[i] == '"') {
 			std::getline(ss, data, '"');
 			std::getline(ss, data, '"');
 			newPost.title = data;
