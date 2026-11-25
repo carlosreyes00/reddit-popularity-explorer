@@ -7,10 +7,27 @@
 #ifndef REDDIT_POPULARITY_EXPLORER_APPLICATION_H
     #define REDDIT_POPULARITY_EXPLORER_APPLICATION_H
 
-class Application {
+    #include <QAbstractButton>
+    #include <QObject>
+
+class Application : public QObject {
+    Q_OBJECT
+
   public:
     Application();
-	int exec(int argc, char** argv);
+    int exec(int argc, char** argv);
+
+  public slots:
+    void sortCategoryChanged(QString new_category);
+    void sortMethodChanged(QAbstractButton* button, bool checked);
+
+  private:
+    // sorts with the current settings and displays on gui
+    void sortAndDisplay();
+
+    std::string sort_category;
+    std::string sort_method;
+    std::vector<int> entries;
 };
 
 #endif // REDDIT_POPULARITY_EXPLORER_PARSING_H
