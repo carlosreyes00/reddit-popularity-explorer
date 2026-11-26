@@ -7,6 +7,7 @@
 #include "Sorting.h"
 #include <QApplication>
 #include <QButtonGroup>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -70,25 +71,27 @@ int Application::exec(int argc, char** argv) {
     QHBoxLayout* main_layout = new QHBoxLayout(window);
 
     // TODO: left_pane
-    QWidget* left_pane = new QWidget;
+    QWidget* left_pane = new QWidget(window);
     main_layout->addWidget(left_pane);
 
-    QWidget* right_pane = new QWidget;
+    QWidget* right_pane = new QWidget(window);
 
     // Sort option widgets:
-    QWidget* sort_options = new QWidget;
+    QWidget* sort_options = new QWidget(right_pane);
 
     // Sort method radio buttons
-    QWidget* sort_method_widget = new QWidget;
-    QRadioButton* merge_sort_option = new QRadioButton("Merge Sort");
-    QRadioButton* heap_sort_option = new QRadioButton("Heap Sort");
+    QWidget* sort_method_widget = new QWidget(sort_options);
+    QRadioButton* merge_sort_option =
+      new QRadioButton("Merge Sort", sort_method_widget);
+    QRadioButton* heap_sort_option =
+      new QRadioButton("Heap Sort", sort_method_widget);
+
+    QButtonGroup* button_group = new QButtonGroup(sort_options);
+    button_group->addButton(merge_sort_option);
+    button_group->addButton(heap_sort_option);
 
     // initialize with merge sort
     merge_sort_option->toggle();
-
-    QButtonGroup* button_group = new QButtonGroup;
-    button_group->addButton(merge_sort_option);
-    button_group->addButton(heap_sort_option);
 
     QObject::connect(button_group,
                      &QButtonGroup::buttonToggled,
@@ -100,7 +103,7 @@ int Application::exec(int argc, char** argv) {
     sort_method_layout->addWidget(heap_sort_option);
 
     // Sort category dropdown
-    QComboBox* sort_category_dropdown = new QComboBox;
+    QComboBox* sort_category_dropdown = new QComboBox(sort_options);
 
     // insert all categories into dropdown
     for (int i = 0; i < sort_fields.size(); i++) {
@@ -117,11 +120,21 @@ int Application::exec(int argc, char** argv) {
                      this,
                      &Application::sortCategoryChanged);
 
+    QCheckBox* sort_ascending_checkbox =
+      new QCheckBox("Ascending", sort_options);
+
+    sort_ascending_checkbox->setChecked(false);
+
+    QObject::connect(sort_ascending_checkbox,
+                     &QCheckBox::checkStateChanged,
+                     this,
+                     &Application::sortAscendingChanged);
+
     QVBoxLayout* sort_options_layout = new QVBoxLayout(sort_options);
     sort_options_layout->addWidget(sort_method_widget);
     sort_options_layout->addWidget(sort_category_dropdown);
+    sort_options_layout->addWidget(sort_ascending_checkbox);
 
-    // TODO: ascending/decsending toggle?
     QWidget* entries = new QWidget;
 
     // initializes table with data
@@ -148,7 +161,7 @@ int Application::exec(int argc, char** argv) {
     // populate items with data from posts
     sortAndDisplay();
 
-    QVBoxLayout* right_layout = new QVBoxLayout(left_pane);
+    QVBoxLayout* right_layout = new QVBoxLayout(right_pane);
     right_layout->addWidget(sort_options);
     right_layout->addWidget(entries);
 
@@ -178,7 +191,8 @@ void Application::sortMethodChanged(QAbstractButton* button, bool checked) {
 
 void Application::sortAndDisplay() {
     // TODO: display sort time
-    double sort_time = sortAndMeasure(posts, sort_algorithm, sort_field);
+    double sort_time =
+      sortAndMeasure(posts, sort_algorithm, sort_field, sort_ascending);
 
     // populate contents
     for (int i = 0; i < posts.size(); i++) {
@@ -199,4 +213,11 @@ void Application::sortAndDisplay() {
 
 void Application::setPosts(std::vector<Post>& posts) {
     this->posts = posts;
+}
+
+void Application::sortAscendingChanged(Qt::CheckState check_state) {
+    sort_ascending = check_state == Qt::Checked;
+
+    // must re-sort and display new results
+    sortAndDisplay();
 }

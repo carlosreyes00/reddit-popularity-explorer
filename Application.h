@@ -27,13 +27,15 @@ class Application : public QObject {
   public slots:
     void sortCategoryChanged(QString new_category);
     void sortMethodChanged(QAbstractButton* button, bool checked);
+    void sortAscendingChanged(Qt::CheckState check_state);
 
   private:
     // sorts with the current settings and displays on gui
     void sortAndDisplay();
 
-    SortField sort_field;
-    SortAlgorithm sort_algorithm;
+    SortField sort_field = SortField::Score;
+    SortAlgorithm sort_algorithm = SortAlgorithm::Heap;
+    bool sort_ascending = false;
     std::vector<Post> posts;
 
     QTableWidget* tableWidget = nullptr;
