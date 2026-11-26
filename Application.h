@@ -19,6 +19,7 @@ class Application : public QObject {
 
   public:
     Application();
+    ~Application();
 
     void setPosts(std::vector<Post>& posts);
 
@@ -39,6 +40,7 @@ class Application : public QObject {
     std::vector<Post> posts;
 
     QTableWidget* tableWidget = nullptr;
+    QWidget* app_widget;
 };
 
 #endif // REDDIT_POPULARITY_EXPLORER_PARSING_H

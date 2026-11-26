@@ -9,13 +9,18 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScreen>
 #include <QTableWidget>
 #include <QWidget>
 #include <iostream>
+#include <qheaderview.h>
 
 SortField stringToSortField(std::string str) {
     if (str == "Score") return SortField::Score;
@@ -61,32 +66,31 @@ std::string sortAlgorithmToString(SortAlgorithm algorithm) {
 
 Application::Application() {}
 
+Application::~Application() {
+    // deleting parent deletes all children as well
+    delete app_widget;
+}
+
 int Application::exec(int argc, char** argv) {
-    // TODO: cleanup memory
     QApplication app(argc, argv);
 
     std::vector<SortField> sort_fields = ListOfSortFields();
 
-    QWidget* window = new QWidget;
-    QHBoxLayout* main_layout = new QHBoxLayout(window);
+    // for now, have the right pane be the main app widget
+    app_widget = new QWidget;
 
-    // TODO: left_pane
-    QWidget* left_pane = new QWidget(window);
-    main_layout->addWidget(left_pane);
+    app_widget->setFixedSize(1600, 800);
 
-    QWidget* right_pane = new QWidget(window);
-
-    // Sort option widgets:
-    QWidget* sort_options = new QWidget(right_pane);
+    // Sort option widgets
+    QGroupBox* sort_options = new QGroupBox("Sort Options");
 
     // Sort method radio buttons
-    QWidget* sort_method_widget = new QWidget(sort_options);
-    QRadioButton* merge_sort_option =
-      new QRadioButton("Merge Sort", sort_method_widget);
-    QRadioButton* heap_sort_option =
-      new QRadioButton("Heap Sort", sort_method_widget);
+    QWidget* sort_method_widget = new QGroupBox("Merge Algorithm:");
+    QRadioButton* merge_sort_option = new QRadioButton("Merge Sort");
+    QRadioButton* heap_sort_option = new QRadioButton("Heap Sort");
 
-    QButtonGroup* button_group = new QButtonGroup(sort_options);
+    // must parent so it gets cleaned up on destructor
+    QButtonGroup* button_group = new QButtonGroup(sort_method_widget);
     button_group->addButton(merge_sort_option);
     button_group->addButton(heap_sort_option);
 
@@ -98,12 +102,12 @@ int Application::exec(int argc, char** argv) {
                      this,
                      &Application::sortMethodChanged);
 
-    QHBoxLayout* sort_method_layout = new QHBoxLayout(sort_method_widget);
+    QVBoxLayout* sort_method_layout = new QVBoxLayout(sort_method_widget);
     sort_method_layout->addWidget(merge_sort_option);
     sort_method_layout->addWidget(heap_sort_option);
 
     // Sort category dropdown
-    QComboBox* sort_category_dropdown = new QComboBox(sort_options);
+    QComboBox* sort_category_dropdown = new QComboBox;
 
     // insert all categories into dropdown
     for (int i = 0; i < sort_fields.size(); i++) {
@@ -120,8 +124,7 @@ int Application::exec(int argc, char** argv) {
                      this,
                      &Application::sortCategoryChanged);
 
-    QCheckBox* sort_ascending_checkbox =
-      new QCheckBox("Ascending", sort_options);
+    QCheckBox* sort_ascending_checkbox = new QCheckBox;
 
     sort_ascending_checkbox->setChecked(false);
 
@@ -130,18 +133,19 @@ int Application::exec(int argc, char** argv) {
                      this,
                      &Application::sortAscendingChanged);
 
-    QVBoxLayout* sort_options_layout = new QVBoxLayout(sort_options);
-    sort_options_layout->addWidget(sort_method_widget);
-    sort_options_layout->addWidget(sort_category_dropdown);
-    sort_options_layout->addWidget(sort_ascending_checkbox);
+    QWidget* form_widget = new QWidget;
+    QFormLayout* form_layout = new QFormLayout(form_widget);
+    form_layout->addRow("Category:", sort_category_dropdown);
+    form_layout->addRow("Ascending:", sort_ascending_checkbox);
 
-    QWidget* entries = new QWidget;
+    QHBoxLayout* sort_options_layout = new QHBoxLayout(sort_options);
+    sort_options_layout->addWidget(sort_method_widget);
+    sort_options_layout->addWidget(form_widget);
 
     // initializes table with data
     std::vector<std::string> all_post_fields = ListOfPostFields();
 
-    tableWidget =
-      new QTableWidget(posts.size(), all_post_fields.size(), entries);
+    tableWidget = new QTableWidget(posts.size(), all_post_fields.size());
 
     // set headers
     for (int i = 0; i < all_post_fields.size(); i++) {
@@ -149,6 +153,11 @@ int Application::exec(int argc, char** argv) {
           new QTableWidgetItem(QString::fromStdString(all_post_fields[i]));
         tableWidget->setHorizontalHeaderItem(i, curr_header);
     }
+    QHeaderView* table_header = tableWidget->horizontalHeader();
+    table_header->setMinimumSectionSize(100); // Set a default minimum
+    table_header->setSectionResizeMode(QHeaderView::Stretch);
+    table_header->setSectionResizeMode(0, QHeaderView::Interactive);
+    table_header->resizeSection(0, 800);
 
     // initialize all empty items
     for (int row = 0; row < tableWidget->rowCount(); row++) {
@@ -161,13 +170,11 @@ int Application::exec(int argc, char** argv) {
     // populate items with data from posts
     sortAndDisplay();
 
-    QVBoxLayout* right_layout = new QVBoxLayout(right_pane);
-    right_layout->addWidget(sort_options);
-    right_layout->addWidget(entries);
+    QVBoxLayout* main_layout = new QVBoxLayout(app_widget);
+    main_layout->addWidget(sort_options);
+    main_layout->addWidget(tableWidget);
 
-    main_layout->addWidget(right_pane);
-
-    window->show();
+    app_widget->show();
 
     return app.exec();
 }
