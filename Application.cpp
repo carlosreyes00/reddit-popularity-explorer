@@ -46,9 +46,12 @@ std::vector<SortField> ListOfSortFields() {
 
 std::vector<std::string> ListOfPostFields() {
     return {
-        "Title",          "Score", "Subreddit", "Reddit Id", "numberOfComments",
+        "Title",
+        "Score",
+        "Subreddit",
+        "Reddit Id",
+        "Number Of Comments",
         "Unix Timestamp",
-        // "Image Id",
     };
 }
 
@@ -133,10 +136,13 @@ int Application::exec(int argc, char** argv) {
                      this,
                      &Application::sortAscendingChanged);
 
+    sort_time_widget = new QLabel;
+
     QWidget* form_widget = new QWidget;
     QFormLayout* form_layout = new QFormLayout(form_widget);
     form_layout->addRow("Category:", sort_category_dropdown);
     form_layout->addRow("Ascending:", sort_ascending_checkbox);
+    form_layout->addRow("Sort Time (ms):", sort_time_widget);
 
     QHBoxLayout* sort_options_layout = new QHBoxLayout(sort_options);
     sort_options_layout->addWidget(sort_method_widget);
@@ -200,6 +206,7 @@ void Application::sortAndDisplay() {
     // TODO: display sort time
     double sort_time =
       sortAndMeasure(posts, sort_algorithm, sort_field, sort_ascending);
+    sort_time_widget->setText(QString::number(sort_time));
 
     // populate contents
     for (int i = 0; i < posts.size(); i++) {

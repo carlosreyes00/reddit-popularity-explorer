@@ -11,6 +11,7 @@
     #include "Post.h"
     #include "Sorting.h"
     #include <QAbstractButton>
+    #include <QLabel>
     #include <QObject>
     #include <QTableWidget>
 
@@ -41,6 +42,7 @@ class Application : public QObject {
 
     QTableWidget* tableWidget = nullptr;
     QWidget* app_widget;
+    QLabel* sort_time_widget;
 };
 
 #endif // REDDIT_POPULARITY_EXPLORER_PARSING_H
