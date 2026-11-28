@@ -22,18 +22,19 @@ class Application : public QObject {
     Application();
     ~Application();
 
-    void setPosts(std::vector<Post>& posts);
-
     int exec(int argc, char** argv);
 
   public slots:
     void sortCategoryChanged(QString new_category);
     void sortMethodChanged(QAbstractButton* button, bool checked);
     void sortAscendingChanged(Qt::CheckState check_state);
+    void selectFileClicked();
 
   private:
     // sorts with the current settings and displays on gui
+    void resizeTable(size_t num_posts);
     void sortAndDisplay();
+    void loadPostsFromFile(const QString& file);
 
     SortField sort_field = SortField::Score;
     SortAlgorithm sort_algorithm = SortAlgorithm::Heap;

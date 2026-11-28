@@ -4,11 +4,13 @@
 
 #include "Application.h"
 #include "Benchmark.h"
+#include "Parsing.h"
 #include "Sorting.h"
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -19,8 +21,6 @@
 #include <QScreen>
 #include <QTableWidget>
 #include <QWidget>
-#include <iostream>
-#include <qheaderview.h>
 
 SortField stringToSortField(std::string str) {
     if (str == "Score") return SortField::Score;
@@ -138,11 +138,19 @@ int Application::exec(int argc, char** argv) {
 
     sort_time_widget = new QLabel;
 
+    QPushButton* file_select_button = new QPushButton("Select File");
+
+    QObject::connect(file_select_button,
+                     &QPushButton::clicked,
+                     this,
+                     &Application::selectFileClicked);
+
     QWidget* form_widget = new QWidget;
     QFormLayout* form_layout = new QFormLayout(form_widget);
     form_layout->addRow("Category:", sort_category_dropdown);
     form_layout->addRow("Ascending:", sort_ascending_checkbox);
     form_layout->addRow("Sort Time (ms):", sort_time_widget);
+    form_layout->addRow(file_select_button);
 
     QHBoxLayout* sort_options_layout = new QHBoxLayout(sort_options);
     sort_options_layout->addWidget(sort_method_widget);
@@ -151,30 +159,30 @@ int Application::exec(int argc, char** argv) {
     // initializes table with data
     std::vector<std::string> all_post_fields = ListOfPostFields();
 
-    tableWidget = new QTableWidget(posts.size(), all_post_fields.size());
+    // initialize with 1 empty entry
+    tableWidget = new QTableWidget(1, all_post_fields.size());
 
     // set headers
-    for (int i = 0; i < all_post_fields.size(); i++) {
+    for (int i = 0; i < tableWidget->columnCount(); i++) {
         QTableWidgetItem* curr_header =
           new QTableWidgetItem(QString::fromStdString(all_post_fields[i]));
         tableWidget->setHorizontalHeaderItem(i, curr_header);
     }
+
+    // set sizing rules for table
     QHeaderView* table_header = tableWidget->horizontalHeader();
-    table_header->setMinimumSectionSize(100); // Set a default minimum
+    table_header->setMinimumSectionSize(100);
     table_header->setSectionResizeMode(QHeaderView::Stretch);
     table_header->setSectionResizeMode(0, QHeaderView::Interactive);
     table_header->resizeSection(0, 800);
 
     // initialize all empty items
-    for (int row = 0; row < tableWidget->rowCount(); row++) {
-        for (int col = 0; col < tableWidget->columnCount(); col++) {
-            QTableWidgetItem* curr_item = new QTableWidgetItem("");
-            tableWidget->setItem(row, col, curr_item);
-        }
-    }
-
-    // populate items with data from posts
-    sortAndDisplay();
+    // for (int row = 0; row < tableWidget->rowCount(); row++) {
+    //     for (int col = 0; col < tableWidget->columnCount(); col++) {
+    //         QTableWidgetItem* curr_item = new QTableWidgetItem("");
+    //         tableWidget->setItem(row, col, curr_item);
+    //     }
+    // }
 
     QVBoxLayout* main_layout = new QVBoxLayout(app_widget);
     main_layout->addWidget(sort_options);
@@ -183,6 +191,23 @@ int Application::exec(int argc, char** argv) {
     app_widget->show();
 
     return app.exec();
+}
+
+void Application::resizeTable(size_t num_posts) {
+    // automatically removes any extra items
+    tableWidget->setRowCount(num_posts);
+
+    // add any extra entries if neccesary
+    for (int row = 0; row < tableWidget->rowCount(); row++) {
+        for (int col = 0; col < tableWidget->columnCount(); col++) {
+            QTableWidgetItem* curr_item = tableWidget->item(row, col);
+            // only set item if none exists here
+            if (!curr_item) {
+                curr_item = new QTableWidgetItem("");
+                tableWidget->setItem(row, col, curr_item);
+            }
+        }
+    }
 }
 
 void Application::sortCategoryChanged(QString new_category) {
@@ -203,7 +228,6 @@ void Application::sortMethodChanged(QAbstractButton* button, bool checked) {
 }
 
 void Application::sortAndDisplay() {
-    // TODO: display sort time
     double sort_time =
       sortAndMeasure(posts, sort_algorithm, sort_field, sort_ascending);
     sort_time_widget->setText(QString::number(sort_time));
@@ -225,13 +249,26 @@ void Application::sortAndDisplay() {
     }
 }
 
-void Application::setPosts(std::vector<Post>& posts) {
-    this->posts = posts;
-}
-
 void Application::sortAscendingChanged(Qt::CheckState check_state) {
     sort_ascending = check_state == Qt::Checked;
 
     // must re-sort and display new results
+    sortAndDisplay();
+}
+
+void Application::selectFileClicked() {
+    auto fileName = QFileDialog::getOpenFileName(app_widget,
+                                                 tr("Open Posts"),
+                                                 QString(),
+                                                 tr("CSV Files (*.csv)"));
+    loadPostsFromFile(fileName);
+}
+
+void Application::loadPostsFromFile(const QString& file) {
+    this->posts = parseSubmissions(file.toStdString());
+    // must remake table since number of entries might change
+    resizeTable(posts.size());
+
+    // populate with post data
     sortAndDisplay();
 }

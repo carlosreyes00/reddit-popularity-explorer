@@ -12,9 +12,9 @@
 using namespace std;
 
 //Returns a vector containing every post in submissions.csv
-std::vector<Post> parseSubmissions() {
+std::vector<Post> parseSubmissions(std::string file_path) {
 	std::vector<Post> posts;
-	std::ifstream submissions("../../../submissions.csv");
+	std::ifstream submissions(file_path);
 	std::string line;
 
 	if (!submissions.is_open()) {

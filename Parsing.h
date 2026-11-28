@@ -12,6 +12,6 @@
 
 using namespace std;
 
-std::vector<Post> parseSubmissions();
+std::vector<Post> parseSubmissions(std::string file_path);
 
 #endif //REDDIT_POPULARITY_EXPLORER_PARSING_H
