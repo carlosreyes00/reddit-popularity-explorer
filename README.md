@@ -72,9 +72,7 @@ For the current sorting and test executable:
 
 - CMake 4.2 or newer.
 - A compiler supporting C++20.
-
-Qt will be required for the GUI. Its setup instructions will be
-added when the GUI is integrated.
+- Qt SDK (can download from https://www.qt.io/development/download)
 
 ## Build and Run
 

@@ -88,7 +88,7 @@ int Application::exec(int argc, char** argv) {
     QGroupBox* sort_options = new QGroupBox("Sort Options");
 
     // Sort method radio buttons
-    QWidget* sort_method_widget = new QGroupBox("Merge Algorithm:");
+    QWidget* sort_method_widget = new QGroupBox("Sort Algorithm:");
     QRadioButton* merge_sort_option = new QRadioButton("Merge Sort");
     QRadioButton* heap_sort_option = new QRadioButton("Heap Sort");
 
